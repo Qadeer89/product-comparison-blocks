@@ -1,0 +1,586 @@
+{% liquid
+  assign show_price = block.settings.show_price
+  assign show_only_differences = block.settings.show_only_differences
+  assign highlight_product = block.settings.highlight_product
+  assign row_1_same = false
+  assign row_2_same = false
+  assign row_3_same = false
+  assign row_4_same = false
+  assign row_5_same = false
+
+  if block.settings.row_1_value_1 == block.settings.row_1_value_2 and block.settings.row_1_value_2 == block.settings.row_1_value_3
+    assign row_1_same = true
+  endif
+  if block.settings.row_2_value_1 == block.settings.row_2_value_2 and block.settings.row_2_value_2 == block.settings.row_2_value_3
+    assign row_2_same = true
+  endif
+  if block.settings.row_3_value_1 == block.settings.row_3_value_2 and block.settings.row_3_value_2 == block.settings.row_3_value_3
+    assign row_3_same = true
+  endif
+  if block.settings.row_4_value_1 == block.settings.row_4_value_2 and block.settings.row_4_value_2 == block.settings.row_4_value_3
+    assign row_4_same = true
+  endif
+  if block.settings.row_5_value_1 == block.settings.row_5_value_2 and block.settings.row_5_value_2 == block.settings.row_5_value_3
+    assign row_5_same = true
+  endif
+%}
+
+{% style %}
+  .comparison-block-{{ block.id }} {
+    margin: 0;
+    padding: 28px;
+    border: 1px solid {{ block.settings.border_color }};
+    border-radius: 24px;
+    background: {{ block.settings.background_color }};
+    box-shadow: 0 18px 40px rgba(46, 35, 22, 0.06);
+    overflow-x: auto;
+    container-type: inline-size;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-heading {
+    margin: 0 0 10px;
+    color: #1f2a24;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-subheading {
+    max-width: 58ch;
+    margin: 0 0 26px;
+    color: rgba(31, 42, 36, 0.72);
+    font-size: 1.02rem;
+    line-height: 1.55;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-table {
+    width: 100%;
+    min-width: 720px;
+    border-collapse: collapse;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-desktop {
+    display: block;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-mobile {
+    display: none;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-table th,
+  .comparison-block-{{ block.id }} .comparison-table td {
+    padding: 18px 14px;
+    border-top: 1px solid {{ block.settings.border_color }};
+    vertical-align: middle;
+    text-align: left;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-table thead th {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .comparison-block-{{ block.id }} .feature-column {
+    width: 20%;
+    min-width: 150px;
+    color: #2e3a35;
+    font-weight: 600;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-table tbody td:not(.feature-column) {
+    text-align: center;
+  }
+
+  .comparison-block-{{ block.id }} .comparison-table tbody .feature-column {
+    text-align: left;
+  }
+
+  .comparison-block-{{ block.id }} .product-column {
+    width: 26.66%;
+    min-width: 180px;
+  }
+
+  .comparison-block-{{ block.id }} .product-column.is-highlighted {
+    background: rgba(255, 255, 255, 0.38);
+  }
+
+  .comparison-block-{{ block.id }} .product-column.is-highlighted-header {
+    border-radius: 22px 22px 0 0;
+  }
+
+  .comparison-block-{{ block.id }} .product-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    min-height: 180px;
+    padding: 38px 14px 12px;
+    text-align: center;
+  }
+
+  .comparison-block-{{ block.id }} .product-badge {
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: {{ block.settings.accent_color }};
+    color: #ffffff;
+    box-shadow: 0 10px 24px rgba(46, 111, 102, 0.22);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .comparison-block-{{ block.id }} .product-image-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 86px;
+    height: 86px;
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 22px;
+    background: #ffffff;
+    box-shadow: 0 12px 28px rgba(34, 28, 20, 0.08);
+    overflow: hidden;
+  }
+
+  .comparison-block-{{ block.id }} .product-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .comparison-block-{{ block.id }} .product-title {
+    margin: 0;
+    color: #2b3631;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+
+  .comparison-block-{{ block.id }} .product-price {
+    margin: 0;
+    color: #31433c;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+
+  .comparison-block-{{ block.id }} .empty-state {
+    padding: 16px;
+    border: 1px dashed {{ block.settings.border_color }};
+    border-radius: 12px;
+    color: rgba(0, 0, 0, 0.62);
+  }
+
+  .comparison-block-{{ block.id }} .mobile-cards {
+    display: grid;
+    gap: 16px;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-card {
+    position: relative;
+    padding: 20px 16px 16px;
+    border: 1px solid {{ block.settings.border_color }};
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.52);
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-card.is-highlighted {
+    border-color: {{ block.settings.accent_color }};
+    box-shadow: 0 14px 30px rgba(46, 111, 102, 0.12);
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-image-wrap {
+    flex: 0 0 72px;
+    width: 72px;
+    height: 72px;
+    border-radius: 18px;
+    overflow: hidden;
+    background: #ffffff;
+    box-shadow: 0 10px 20px rgba(34, 28, 20, 0.08);
+  }
+
+  .comparison-block-{{ block.id }} .mobile-image-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-copy {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 8px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: {{ block.settings.accent_color }};
+    color: #ffffff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-title {
+    margin: 0 0 4px;
+    color: #2b3631;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-product-price {
+    color: #31433c;
+    font-size: 1.02rem;
+    font-weight: 700;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-feature-list {
+    display: grid;
+    gap: 10px;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-feature-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(216, 200, 177, 0.8);
+  }
+
+  .comparison-block-{{ block.id }} .mobile-feature-label {
+    color: #2e3a35;
+    font-size: 0.84rem;
+    font-weight: 700;
+  }
+
+  .comparison-block-{{ block.id }} .mobile-feature-value {
+    color: rgba(31, 42, 36, 0.78);
+    font-size: 0.95rem;
+    line-height: 1.45;
+  }
+
+  @container (max-width: 989px) {
+    .comparison-block-{{ block.id }} {
+      padding: 20px;
+      overflow-x: visible;
+    }
+
+    .comparison-block-{{ block.id }} .comparison-heading {
+      font-size: 1.55rem;
+    }
+
+    .comparison-block-{{ block.id }} .comparison-subheading {
+      margin-bottom: 20px;
+      font-size: 0.96rem;
+    }
+
+    .comparison-block-{{ block.id }} .comparison-desktop {
+      display: none !important;
+    }
+
+    .comparison-block-{{ block.id }} .comparison-mobile {
+      display: block !important;
+    }
+  }
+
+{% endstyle %}
+
+<div class="comparison-block-{{ block.id }}">
+  {% if block.settings.heading != blank %}
+    <h2 class="comparison-heading">{{ block.settings.heading }}</h2>
+  {% endif %}
+  {% if block.settings.subheading != blank %}
+    <p class="comparison-subheading">{{ block.settings.subheading }}</p>
+  {% endif %}
+
+  {% if block.settings.product_1_title == blank and block.settings.product_2_title == blank and block.settings.product_3_title == blank %}
+    <div class="empty-state">
+      Add product titles in the block settings to show your comparison table.
+    </div>
+  {% else %}
+    <div class="comparison-desktop">
+      <table class="comparison-table">
+        <thead>
+          <tr>
+            <th class="feature-column">Feature</th>
+            <th class="product-column {% if highlight_product == 'product_1' %}is-highlighted is-highlighted-header{% endif %}">
+              <div class="product-card">
+                {% if highlight_product == 'product_1' and block.settings.highlight_label != blank %}
+                  <span class="product-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                {% if block.settings.product_1_title != blank %}
+                  {% if block.settings.product_1_image != blank %}
+                    <div class="product-image-wrap">
+                      {{ block.settings.product_1_image | image_url: width: 144 | image_tag: class: 'product-image', loading: 'lazy' }}
+                    </div>
+                  {% endif %}
+                  <p class="product-title">{{ block.settings.product_1_title }}</p>
+                  {% if show_price and block.settings.product_1_price != blank %}
+                    <div class="product-price">{{ block.settings.product_1_price }}</div>
+                  {% endif %}
+                {% else %}
+                  <div class="empty-state">Add product 1 details</div>
+                {% endif %}
+              </div>
+            </th>
+            <th class="product-column {% if highlight_product == 'product_2' %}is-highlighted is-highlighted-header{% endif %}">
+              <div class="product-card">
+                {% if highlight_product == 'product_2' and block.settings.highlight_label != blank %}
+                  <span class="product-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                {% if block.settings.product_2_title != blank %}
+                  {% if block.settings.product_2_image != blank %}
+                    <div class="product-image-wrap">
+                      {{ block.settings.product_2_image | image_url: width: 144 | image_tag: class: 'product-image', loading: 'lazy' }}
+                    </div>
+                  {% endif %}
+                  <p class="product-title">{{ block.settings.product_2_title }}</p>
+                  {% if show_price and block.settings.product_2_price != blank %}
+                    <div class="product-price">{{ block.settings.product_2_price }}</div>
+                  {% endif %}
+                {% else %}
+                  <div class="empty-state">Add product 2 details</div>
+                {% endif %}
+              </div>
+            </th>
+            <th class="product-column {% if highlight_product == 'product_3' %}is-highlighted is-highlighted-header{% endif %}">
+              <div class="product-card">
+                {% if highlight_product == 'product_3' and block.settings.highlight_label != blank %}
+                  <span class="product-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                {% if block.settings.product_3_title != blank %}
+                  {% if block.settings.product_3_image != blank %}
+                    <div class="product-image-wrap">
+                      {{ block.settings.product_3_image | image_url: width: 144 | image_tag: class: 'product-image', loading: 'lazy' }}
+                    </div>
+                  {% endif %}
+                  <p class="product-title">{{ block.settings.product_3_title }}</p>
+                  {% if show_price and block.settings.product_3_price != blank %}
+                    <div class="product-price">{{ block.settings.product_3_price }}</div>
+                  {% endif %}
+                {% else %}
+                  <div class="empty-state">Add product 3 details</div>
+                {% endif %}
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if block.settings.row_1_label != blank and show_only_differences == false or block.settings.row_1_label != blank and row_1_same == false %}
+            <tr>
+              <td class="feature-column">{{ block.settings.row_1_label }}</td>
+              <td class="{% if highlight_product == 'product_1' %}is-highlighted{% endif %}">{{ block.settings.row_1_value_1 }}</td>
+              <td class="{% if highlight_product == 'product_2' %}is-highlighted{% endif %}">{{ block.settings.row_1_value_2 }}</td>
+              <td class="{% if highlight_product == 'product_3' %}is-highlighted{% endif %}">{{ block.settings.row_1_value_3 }}</td>
+            </tr>
+          {% endif %}
+          {% if block.settings.row_2_label != blank and show_only_differences == false or block.settings.row_2_label != blank and row_2_same == false %}
+            <tr>
+              <td class="feature-column">{{ block.settings.row_2_label }}</td>
+              <td class="{% if highlight_product == 'product_1' %}is-highlighted{% endif %}">{{ block.settings.row_2_value_1 }}</td>
+              <td class="{% if highlight_product == 'product_2' %}is-highlighted{% endif %}">{{ block.settings.row_2_value_2 }}</td>
+              <td class="{% if highlight_product == 'product_3' %}is-highlighted{% endif %}">{{ block.settings.row_2_value_3 }}</td>
+            </tr>
+          {% endif %}
+          {% if block.settings.row_3_label != blank and show_only_differences == false or block.settings.row_3_label != blank and row_3_same == false %}
+            <tr>
+              <td class="feature-column">{{ block.settings.row_3_label }}</td>
+              <td class="{% if highlight_product == 'product_1' %}is-highlighted{% endif %}">{{ block.settings.row_3_value_1 }}</td>
+              <td class="{% if highlight_product == 'product_2' %}is-highlighted{% endif %}">{{ block.settings.row_3_value_2 }}</td>
+              <td class="{% if highlight_product == 'product_3' %}is-highlighted{% endif %}">{{ block.settings.row_3_value_3 }}</td>
+            </tr>
+          {% endif %}
+          {% if block.settings.row_4_label != blank and show_only_differences == false or block.settings.row_4_label != blank and row_4_same == false %}
+            <tr>
+              <td class="feature-column">{{ block.settings.row_4_label }}</td>
+              <td class="{% if highlight_product == 'product_1' %}is-highlighted{% endif %}">{{ block.settings.row_4_value_1 }}</td>
+              <td class="{% if highlight_product == 'product_2' %}is-highlighted{% endif %}">{{ block.settings.row_4_value_2 }}</td>
+              <td class="{% if highlight_product == 'product_3' %}is-highlighted{% endif %}">{{ block.settings.row_4_value_3 }}</td>
+            </tr>
+          {% endif %}
+          {% if block.settings.row_5_label != blank and show_only_differences == false or block.settings.row_5_label != blank and row_5_same == false %}
+            <tr>
+              <td class="feature-column">{{ block.settings.row_5_label }}</td>
+              <td class="{% if highlight_product == 'product_1' %}is-highlighted{% endif %}">{{ block.settings.row_5_value_1 }}</td>
+              <td class="{% if highlight_product == 'product_2' %}is-highlighted{% endif %}">{{ block.settings.row_5_value_2 }}</td>
+              <td class="{% if highlight_product == 'product_3' %}is-highlighted{% endif %}">{{ block.settings.row_5_value_3 }}</td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="comparison-mobile">
+      <div class="mobile-cards">
+        {% if block.settings.product_1_title != blank %}
+          <article class="mobile-product-card {% if highlight_product == 'product_1' %}is-highlighted{% endif %}">
+            <div class="mobile-product-header">
+              {% if block.settings.product_1_image != blank %}
+                <div class="mobile-image-wrap">
+                  {{ block.settings.product_1_image | image_url: width: 144 | image_tag: loading: 'lazy' }}
+                </div>
+              {% endif %}
+              <div class="mobile-product-copy">
+                {% if highlight_product == 'product_1' and block.settings.highlight_label != blank %}
+                  <span class="mobile-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                <p class="mobile-product-title">{{ block.settings.product_1_title }}</p>
+                {% if show_price and block.settings.product_1_price != blank %}
+                  <div class="mobile-product-price">{{ block.settings.product_1_price }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="mobile-feature-list">
+              {% if block.settings.row_1_label != blank and show_only_differences == false or block.settings.row_1_label != blank and row_1_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_1_label }}</div><div class="mobile-feature-value">{{ block.settings.row_1_value_1 }}</div></div>{% endif %}
+              {% if block.settings.row_2_label != blank and show_only_differences == false or block.settings.row_2_label != blank and row_2_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_2_label }}</div><div class="mobile-feature-value">{{ block.settings.row_2_value_1 }}</div></div>{% endif %}
+              {% if block.settings.row_3_label != blank and show_only_differences == false or block.settings.row_3_label != blank and row_3_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_3_label }}</div><div class="mobile-feature-value">{{ block.settings.row_3_value_1 }}</div></div>{% endif %}
+              {% if block.settings.row_4_label != blank and show_only_differences == false or block.settings.row_4_label != blank and row_4_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_4_label }}</div><div class="mobile-feature-value">{{ block.settings.row_4_value_1 }}</div></div>{% endif %}
+              {% if block.settings.row_5_label != blank and show_only_differences == false or block.settings.row_5_label != blank and row_5_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_5_label }}</div><div class="mobile-feature-value">{{ block.settings.row_5_value_1 }}</div></div>{% endif %}
+            </div>
+          </article>
+        {% endif %}
+
+        {% if block.settings.product_2_title != blank %}
+          <article class="mobile-product-card {% if highlight_product == 'product_2' %}is-highlighted{% endif %}">
+            <div class="mobile-product-header">
+              {% if block.settings.product_2_image != blank %}
+                <div class="mobile-image-wrap">
+                  {{ block.settings.product_2_image | image_url: width: 144 | image_tag: loading: 'lazy' }}
+                </div>
+              {% endif %}
+              <div class="mobile-product-copy">
+                {% if highlight_product == 'product_2' and block.settings.highlight_label != blank %}
+                  <span class="mobile-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                <p class="mobile-product-title">{{ block.settings.product_2_title }}</p>
+                {% if show_price and block.settings.product_2_price != blank %}
+                  <div class="mobile-product-price">{{ block.settings.product_2_price }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="mobile-feature-list">
+              {% if block.settings.row_1_label != blank and show_only_differences == false or block.settings.row_1_label != blank and row_1_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_1_label }}</div><div class="mobile-feature-value">{{ block.settings.row_1_value_2 }}</div></div>{% endif %}
+              {% if block.settings.row_2_label != blank and show_only_differences == false or block.settings.row_2_label != blank and row_2_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_2_label }}</div><div class="mobile-feature-value">{{ block.settings.row_2_value_2 }}</div></div>{% endif %}
+              {% if block.settings.row_3_label != blank and show_only_differences == false or block.settings.row_3_label != blank and row_3_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_3_label }}</div><div class="mobile-feature-value">{{ block.settings.row_3_value_2 }}</div></div>{% endif %}
+              {% if block.settings.row_4_label != blank and show_only_differences == false or block.settings.row_4_label != blank and row_4_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_4_label }}</div><div class="mobile-feature-value">{{ block.settings.row_4_value_2 }}</div></div>{% endif %}
+              {% if block.settings.row_5_label != blank and show_only_differences == false or block.settings.row_5_label != blank and row_5_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_5_label }}</div><div class="mobile-feature-value">{{ block.settings.row_5_value_2 }}</div></div>{% endif %}
+            </div>
+          </article>
+        {% endif %}
+
+        {% if block.settings.product_3_title != blank %}
+          <article class="mobile-product-card {% if highlight_product == 'product_3' %}is-highlighted{% endif %}">
+            <div class="mobile-product-header">
+              {% if block.settings.product_3_image != blank %}
+                <div class="mobile-image-wrap">
+                  {{ block.settings.product_3_image | image_url: width: 144 | image_tag: loading: 'lazy' }}
+                </div>
+              {% endif %}
+              <div class="mobile-product-copy">
+                {% if highlight_product == 'product_3' and block.settings.highlight_label != blank %}
+                  <span class="mobile-badge">{{ block.settings.highlight_label }}</span>
+                {% endif %}
+                <p class="mobile-product-title">{{ block.settings.product_3_title }}</p>
+                {% if show_price and block.settings.product_3_price != blank %}
+                  <div class="mobile-product-price">{{ block.settings.product_3_price }}</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="mobile-feature-list">
+              {% if block.settings.row_1_label != blank and show_only_differences == false or block.settings.row_1_label != blank and row_1_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_1_label }}</div><div class="mobile-feature-value">{{ block.settings.row_1_value_3 }}</div></div>{% endif %}
+              {% if block.settings.row_2_label != blank and show_only_differences == false or block.settings.row_2_label != blank and row_2_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_2_label }}</div><div class="mobile-feature-value">{{ block.settings.row_2_value_3 }}</div></div>{% endif %}
+              {% if block.settings.row_3_label != blank and show_only_differences == false or block.settings.row_3_label != blank and row_3_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_3_label }}</div><div class="mobile-feature-value">{{ block.settings.row_3_value_3 }}</div></div>{% endif %}
+              {% if block.settings.row_4_label != blank and show_only_differences == false or block.settings.row_4_label != blank and row_4_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_4_label }}</div><div class="mobile-feature-value">{{ block.settings.row_4_value_3 }}</div></div>{% endif %}
+              {% if block.settings.row_5_label != blank and show_only_differences == false or block.settings.row_5_label != blank and row_5_same == false %}<div class="mobile-feature-row"><div class="mobile-feature-label">{{ block.settings.row_5_label }}</div><div class="mobile-feature-value">{{ block.settings.row_5_value_3 }}</div></div>{% endif %}
+            </div>
+          </article>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+
+{% schema %}
+{
+  "name": "Product Comparison",
+  "target": "section",
+  "settings": [
+    { "type": "text", "id": "heading", "label": "Heading", "default": "Compare your options" },
+    { "type": "text", "id": "subheading", "label": "Subheading", "default": "Help shoppers choose the best fit faster." },
+    { "type": "header", "content": "Product 1" },
+    { "type": "text", "id": "product_1_title", "label": "Product 1 title", "default": "Starter option" },
+    { "type": "text", "id": "product_1_price", "label": "Product 1 price", "default": "Rs. 4,999" },
+    { "type": "image_picker", "id": "product_1_image", "label": "Product 1 image" },
+    { "type": "header", "content": "Product 2" },
+    { "type": "text", "id": "product_2_title", "label": "Product 2 title", "default": "Growth option" },
+    { "type": "text", "id": "product_2_price", "label": "Product 2 price", "default": "Rs. 6,999" },
+    { "type": "image_picker", "id": "product_2_image", "label": "Product 2 image" },
+    { "type": "header", "content": "Product 3" },
+    { "type": "text", "id": "product_3_title", "label": "Product 3 title", "default": "Premium option" },
+    { "type": "text", "id": "product_3_price", "label": "Product 3 price", "default": "Rs. 8,999" },
+    { "type": "image_picker", "id": "product_3_image", "label": "Product 3 image" },
+    { "type": "checkbox", "id": "show_price", "label": "Show product prices", "default": true },
+    { "type": "checkbox", "id": "show_only_differences", "label": "Show only differences", "default": false },
+    {
+      "type": "select",
+      "id": "highlight_product",
+      "label": "Highlight product",
+      "options": [
+        { "value": "", "label": "None" },
+        { "value": "product_1", "label": "Product 1" },
+        { "value": "product_2", "label": "Product 2" },
+        { "value": "product_3", "label": "Product 3" }
+      ],
+      "default": ""
+    },
+    { "type": "text", "id": "highlight_label", "label": "Highlight label", "default": "Most Popular" },
+    { "type": "header", "content": "Comparison rows" },
+    { "type": "text", "id": "row_1_label", "label": "Row 1 label", "default": "Best for" },
+    { "type": "text", "id": "row_1_value_1", "label": "Row 1 product 1 value", "default": "Daily use" },
+    { "type": "text", "id": "row_1_value_2", "label": "Row 1 product 2 value", "default": "Power users" },
+    { "type": "text", "id": "row_1_value_3", "label": "Row 1 product 3 value", "default": "Sensitive needs" },
+    { "type": "text", "id": "row_2_label", "label": "Row 2 label", "default": "Key feature" },
+    { "type": "text", "id": "row_2_value_1", "label": "Row 2 product 1 value", "default": "Balanced choice" },
+    { "type": "text", "id": "row_2_value_2", "label": "Row 2 product 2 value", "default": "Highest performance" },
+    { "type": "text", "id": "row_2_value_3", "label": "Row 2 product 3 value", "default": "Gentle support" },
+    { "type": "text", "id": "row_3_label", "label": "Row 3 label", "default": "Format" },
+    { "type": "text", "id": "row_3_value_1", "label": "Row 3 product 1 value", "default": "Standard" },
+    { "type": "text", "id": "row_3_value_2", "label": "Row 3 product 2 value", "default": "Premium" },
+    { "type": "text", "id": "row_3_value_3", "label": "Row 3 product 3 value", "default": "Lightweight" },
+    { "type": "text", "id": "row_4_label", "label": "Row 4 label", "default": "Use case" },
+    { "type": "text", "id": "row_4_value_1", "label": "Row 4 product 1 value", "default": "Everyday shoppers" },
+    { "type": "text", "id": "row_4_value_2", "label": "Row 4 product 2 value", "default": "Best-value seekers" },
+    { "type": "text", "id": "row_4_value_3", "label": "Row 4 product 3 value", "default": "Minimal routines" },
+    { "type": "text", "id": "row_5_label", "label": "Row 5 label", "default": "What stands out" },
+    { "type": "text", "id": "row_5_value_1", "label": "Row 5 product 1 value", "default": "Easy starter pick" },
+    { "type": "text", "id": "row_5_value_2", "label": "Row 5 product 2 value", "default": "Top performance" },
+    { "type": "text", "id": "row_5_value_3", "label": "Row 5 product 3 value", "default": "Gentle option" },
+    { "type": "header", "content": "Style" },
+    { "type": "color", "id": "background_color", "label": "Background color", "default": "#f7f4ee" },
+    { "type": "color", "id": "border_color", "label": "Border color", "default": "#d8d1c2" },
+    { "type": "color", "id": "accent_color", "label": "Accent color", "default": "#2b5f4d" }
+  ]
+}
+{% endschema %}
+
